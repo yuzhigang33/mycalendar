@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liquid Glass Calendar</title>
+    <style>
+        :root {
+            /* 调色板：参考了你提供的淡蓝色和淡紫色背景 */
+            --bg-gradient: linear-gradient(135deg, #cfd9df 0%, #e2ebf0 100%);
+            --glass-bg: rgba(255, 255, 255, 0.2);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --text-main: #34495e;
+            --accent-blue: #007aff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-gradient);
+            overflow: hidden;
+        }
+
+        /* 背景装饰球，增加玻璃的折射效果感 */
+        .bg-blob {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+            filter: blur(50px);
+            border-radius: 50%;
+            z-index: -1;
+            animation: move 20s infinite alternate;
+        }
+
+        @keyframes move {
+            from { transform: translate(-100px, -100px); }
+            to { transform: translate(100px, 100px); }
+        }
+
+        /* 液态玻璃卡片主体 */
+        .calendar-card {
+            position: relative;
+            width: 450px;
+            padding: 40px;
+            background: var(--glass-bg);
+            border-radius: 50px;
+            border: 1px solid var(--glass-border);
+            
+            /* 核心：毛玻璃与液态滤镜 */
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            
+            /* 应用下方的 SVG 滤镜，产生边缘波动感 */
+            filter: url(#liquid-distort);
+
+            /* 多层阴影：外阴影、内高光、内深色折射 */
+            box-shadow: 
+                0 20px 50px rgba(0, 0, 0, 0.05),
+                inset 0 0 20px rgba(255, 255, 255, 0.6),
+                inset 10px -10px 20px rgba(255, 255, 255, 0.2),
+                inset -5px 5px 15px rgba(0, 0, 0, 0.03);
+            
+            color: var(--text-main);
+            transition: transform 0.3s ease;
+        }
+
+        /* 标题部分 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h2 {
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .nav-btn {
+            cursor: pointer;
+            opacity: 0.5;
+            transition: 0.3s;
+        }
+
+        .nav-btn:hover { opacity: 1; }
+
+        /* 日历网格 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 15px;
+            text-align: center;
+        }
+
+        .day-name {
+            font-size: 0.75rem;
+            font-weight: 800;
+            opacity: 0.4;
+            margin-bottom: 10px;
+        }
+
+        .cell {
+            padding: 12px 0;
+            font-size: 1rem;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .cell:hover:not(.empty) {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.1);
+        }
+
+        /* 选中状态：参考图中深色方块 */
+        .cell.active {
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            transform: scale(1.15);
+        }
+
+        .cell.faded {
+            opacity: 0.2;
+        }
+
+        /* 水滴装饰 */
+        .water-drop {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            box-shadow: 
+                inset 2px 2px 4px rgba(255,255,255,0.9),
+                2px 4px 8px rgba(0,0,0,0.05);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-blob"></div>
+
+    <div class="calendar-card">
+        <div class="header">
+            <div class="nav-btn">❮</div>
+            <h2>August 2025</h2>
+            <div class="nav-btn">❯</div>
+        </div>
+
+        <div class="grid">
+            <div class="day-name">MON</div>
+            <div class="day-name">TUE</div>
+            <div class="day-name">WED</div>
+            <div class="day-name">THU</div>
+            <div class="day-name) FRI">FRI</div>
+            <div class="day-name">SAT</div>
+            <div class="day-name">SUN</div>
+
+            <div class="cell faded">31</div>
+            <div class="cell">1</div>
+            <div class="cell">2</div>
+            <div class="cell">3</div>
+            <div class="cell active">4</div>
+            <div class="cell">5</div>
+            <div class="cell">6</div>
+            
+            <div class="cell">7</div>
+            <div class="cell">8</div>
+            <div class="cell">9</div>
+            <div class="cell">10</div>
+            <div class="cell">11</div>
+            <div class="cell">12</div>
+            <div class="cell">13</div>
+        </div>
+
+        <div class="water-drop" style="width: 15px; height: 15px; top: 20%; right: 10%;"></div>
+        <div class="water-drop" style="width: 25px; height: 25px; bottom: 15%; left: 5%;"></div>
+    </div>
+
+    <svg style="position: fixed; pointer-events: none;">
+        <defs>
+            <filter id="liquid-distort">
+                <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" seed="2" result="noise">
+                    <animate attributeName="baseFrequency" values="0.015;0.02;0.015" dur="10s" repeatCount="indefinite" />
+                </feTurbulence>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="15" />
+            </filter>
+        </defs>
+    </svg>
+
+    <script>
+        // 为日期格子添加简单的点击交互
+        const cells = document.querySelectorAll('.cell:not(.faded)');
+        cells.forEach(cell => {
+            cell.addEventListener('click', () => {
+                cells.forEach(c => c.classList.remove('active'));
+                cell.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
